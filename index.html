@@ -453,9 +453,147 @@
             from { opacity: 0; transform: translateX(-50%) translateY(20px); }
             to { opacity: 1; transform: translateX(-50%) translateY(0); }
         }
+
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #16213e;
+            padding: 10px 15px;
+            border: 3px solid #0ff;
+            box-shadow: 0 4px 0 #533483;
+            font-size: 10px;
+            color: #fff;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        .volume-label {
+            font-size: 10px;
+            color: #0ff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        .volume-slider {
+            width: 150px;
+            height: 20px;
+            appearance: none;
+            -webkit-appearance: none;
+            background: #0f3460;
+            border: 2px solid #0ff;
+            box-shadow: inset 0 2px 0 rgba(0, 0, 0, 0.5);
+            cursor: pointer;
+            image-rendering: pixelated;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, #0ff 0%, #00e5ff 100%);
+            border: 2px solid #fff;
+            box-shadow: 0 2px 0 #533483, inset 0 -2px 0 rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            image-rendering: pixelated;
+        }
+
+        .volume-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: linear-gradient(135deg, #0ff 0%, #00e5ff 100%);
+            border: 2px solid #fff;
+            box-shadow: 0 2px 0 #533483, inset 0 -2px 0 rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            image-rendering: pixelated;
+        }
+
+        .volume-slider::-webkit-slider-runnable-track {
+            background: #0f3460;
+            border-right: 2px solid #0ff;
+            height: 20px;
+            image-rendering: pixelated;
+        }
+
+        .volume-slider::-moz-range-track {
+            background: transparent;
+            border: none;
+        }
+
+        .volume-value {
+            font-size: 10px;
+            color: #0ff;
+            text-shadow: 1px 1px 0 #000;
+            min-width: 30px;
+            text-align: right;
+        }
+
+        .mute-btn {
+            background: #16213e;
+            border: 2px solid #0ff;
+            color: #fff;
+            cursor: pointer;
+            font-size: 14px;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.1s;
+            box-shadow: 0 2px 0 #533483;
+            text-shadow: 1px 1px 0 #000;
+        }
+
+        .mute-btn:hover {
+            background: #1f2a44;
+            border-color: #f72585;
+        }
+
+        .mute-btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 1px 0 #533483;
+        }
+
+        @media (max-width: 600px) {
+            .mute-btn {
+                font-size: 12px;
+                width: 28px;
+                height: 28px;
+            }
+        }
+            .volume-slider {
+                width: 100px;
+                height: 18px;
+            }
+            .volume-slider::-webkit-slider-thumb {
+                width: 18px;
+                height: 18px;
+            }
+            .volume-slider::-moz-range-thumb {
+                width: 18px;
+                height: 18px;
+            }
+            .volume-control {
+                font-size: 8px;
+                padding: 8px 12px;
+                gap: 8px;
+            }
+            .volume-label {
+                font-size: 8px;
+            }
+            .volume-value {
+                font-size: 8px;
+            }
+        }
     </style>
-    <audio id="bgMusic" src="maintheme.mp3" loop preload="auto"></audio>
-    <audio id="popSound" src="game.mp3" preload="auto"></audio>
+    <audio id="bgMusic" src="./maintheme.mp3" loop preload="auto"></audio>
+    <audio id="gameThemeClassic" src="./classic_theme.mp3" loop preload="auto"></audio>
+    <audio id="gameThemeSpeed" src="./speed_theme.mp3" loop preload="auto"></audio>
+    <audio id="gameThemeZen" src="./zen_theme.mp3" loop preload="auto"></audio>
+    <audio id="popSoundNormal" src="./normalmode.mp3" preload="auto"></audio>
+    <audio id="popSoundSpeed" src="./speedmode.mp3" preload="auto"></audio>
+    <audio id="popSoundZen" src="./zenmode.mp3" preload="auto"></audio>
 </head>
 <body>
     <div id="startScreen">
@@ -531,6 +669,12 @@
             <button class="mode-btn" data-mode="speed">speed mode</button>
             <button class="mode-btn" data-mode="zen">zen mode</button>
         </div>
+        <div class="volume-control" style="margin-top: 30px;">
+            <span class="volume-label">volume</span>
+            <input type="range" id="volumeSliderStart" class="volume-slider" min="0" max="100" value="100">
+            <span class="volume-value" id="volumeValueStart">100%</span>
+            <button id="muteStartBtn" class="mute-btn" title="mute">🔊</button>
+        </div>
         <p class="instructions-text">tap bubbles fast<br>to build combos!</p>
     </div>
 
@@ -547,10 +691,19 @@
             <div class="stat-label">time</div>
             <div class="stat-value" id="timer">30</div>
         </div>
+        <div class="stat">
+            <div class="stat-label">lives</div>
+            <div class="stat-value" id="lives">❤️❤️❤️</div>
+        </div>
         <button id="soundToggle" class="stat" style="background: none; border: none; cursor: pointer; padding: 0;">
             <div class="stat-label">sound</div>
             <div class="stat-value" id="soundIcon">🔊</div>
         </button>
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="stat-label" style="margin: 0;">vol</span>
+            <input type="range" id="volumeSliderGame" class="volume-slider" min="0" max="100" value="100" style="width: 100px;">
+            <span class="volume-value" id="volumeValueGame">100%</span>
+        </div>
     </div>
 
     <canvas id="gameCanvas"></canvas>
@@ -571,7 +724,7 @@
     </div>
 
     <div id="gameOver" class="hidden">
-        <h1>✧ time's up! ✧</h1>
+        <h1>✧ game over! ✧</h1>
         <p>final score: <span id="finalScore">0</span></p>
         <p>best combo: <span id="bestCombo">0</span>x</p>
         <button id="restartBtn">play again! ✨</button>
@@ -603,21 +756,118 @@
         let particles = [];
         let lastComboTime = Date.now();
         let gameMode = 'classic';
+        let lives = 3;
         
         // audio
         const bgMusic = document.getElementById('bgMusic');
-        const popSound = document.getElementById('popSound');
+        const gameThemeClassic = document.getElementById('gameThemeClassic');
+        const gameThemeSpeed = document.getElementById('gameThemeSpeed');
+        const gameThemeZen = document.getElementById('gameThemeZen');
+        const popSoundNormal = document.getElementById('popSoundNormal');
+        const popSoundSpeed = document.getElementById('popSoundSpeed');
+        const popSoundZen = document.getElementById('popSoundZen');
         let soundMuted = false;
+        let currentVolume = 100;
+        let startScreenAudioPlaying = false;
+        let gameThemeActive = null;
+        
+        function getGameTheme() {
+            switch(gameMode) {
+                case 'speed':
+                    return gameThemeSpeed;
+                case 'zen':
+                    return gameThemeZen;
+                case 'classic':
+                default:
+                    return gameThemeClassic;
+            }
+        }
+        
+        function getPopSound() {
+            switch(gameMode) {
+                case 'speed':
+                    return popSoundSpeed;
+                case 'zen':
+                    return popSoundZen;
+                case 'classic':
+                default:
+                    return popSoundNormal;
+            }
+        }
+        
+        function setVolume(volume) {
+            currentVolume = volume;
+            bgMusic.volume = volume / 100;
+            gameThemeClassic.volume = volume / 100;
+            gameThemeSpeed.volume = volume / 100;
+            gameThemeZen.volume = volume / 100;
+            popSoundNormal.volume = volume / 100;
+            popSoundSpeed.volume = volume / 100;
+            popSoundZen.volume = volume / 100;
+            document.getElementById('volumeValueStart').textContent = volume + '%';
+            document.getElementById('volumeValueGame').textContent = volume + '%';
+            
+            // Play start screen music when adjusting volume on start screen
+            if (!gameActive && !startScreenAudioPlaying && !soundMuted && volume > 0) {
+                bgMusic.currentTime = 0;
+                bgMusic.play().catch(err => console.log('Audio play failed:', err));
+                startScreenAudioPlaying = true;
+            } else if (soundMuted && startScreenAudioPlaying && !gameActive) {
+                bgMusic.pause();
+                startScreenAudioPlaying = false;
+            }
+        }
         
         function toggleSound() {
             soundMuted = !soundMuted;
             document.getElementById('soundIcon').textContent = soundMuted ? '🔇' : '🔊';
+            document.getElementById('muteStartBtn').textContent = soundMuted ? '🔇' : '🔊';
             if (soundMuted) {
                 bgMusic.pause();
+                startScreenAudioPlaying = false;
             } else if (gameActive) {
                 bgMusic.play();
+            } else if (!gameActive && currentVolume > 0) {
+                bgMusic.currentTime = 0;
+                bgMusic.play().catch(err => console.log('Audio play failed:', err));
+                startScreenAudioPlaying = true;
             }
         }
+        
+        function toggleMuteStart() {
+            soundMuted = !soundMuted;
+            document.getElementById('muteStartBtn').textContent = soundMuted ? '🔇' : '🔊';
+            document.getElementById('soundIcon').textContent = soundMuted ? '🔇' : '🔊';
+            if (soundMuted) {
+                bgMusic.pause();
+                startScreenAudioPlaying = false;
+            } else if (currentVolume > 0) {
+                bgMusic.currentTime = 0;
+                bgMusic.play().catch(err => console.log('Audio play failed:', err));
+                startScreenAudioPlaying = true;
+            }
+        }
+        
+        // volume slider listeners
+        document.getElementById('volumeSliderStart').addEventListener('input', (e) => {
+            setVolume(e.target.value);
+        });
+        
+        document.getElementById('volumeSliderGame').addEventListener('input', (e) => {
+            setVolume(e.target.value);
+        });
+        
+        // sync volume sliders
+        document.getElementById('volumeSliderStart').addEventListener('change', (e) => {
+            document.getElementById('volumeSliderGame').value = e.target.value;
+        });
+        
+        document.getElementById('volumeSliderGame').addEventListener('change', (e) => {
+            document.getElementById('volumeSliderStart').value = e.target.value;
+        });
+        
+        // mute button listeners
+        document.getElementById('muteStartBtn').addEventListener('click', toggleMuteStart);
         
         // abilities
         let abilities = {
@@ -664,6 +914,12 @@
                 } else {
                     this.wobble += this.wobbleSpeed;
                     this.x += Math.sin(this.wobble) * 0.3;
+                }
+                
+                // check if bubble reached the top (missed)
+                if (this.y < 50 && !this.popped) {
+                    this.popped = true;
+                    loseLife();
                 }
             }
 
@@ -763,10 +1019,23 @@
             document.getElementById('abilities').classList.remove('hidden');
             gameStarted = true;
             gameActive = true;
-            if (!soundMuted) bgMusic.play();
+            
+            // stop main theme and start game theme
+            bgMusic.pause();
+            bgMusic.currentTime = 0;
+            startScreenAudioPlaying = false;
+            
+            if (!soundMuted) {
+                const gameTheme = getGameTheme();
+                gameTheme.currentTime = 0;
+                gameTheme.play().catch(err => console.log('Game theme play failed:', err));
+                gameThemeActive = gameTheme;
+            }
+            
             score = 0;
             combo = 0;
             bestCombo = 0;
+            lives = 3;
             timeLeft = modes[gameMode].timeLimit;
             bubbles = [];
             particles = [];
@@ -781,6 +1050,7 @@
             document.getElementById('score').textContent = '0';
             document.getElementById('combo').textContent = '0x';
             document.getElementById('timer').textContent = timeLeft;
+            updateLivesUI();
             
             updateAbilityUI();
         }
@@ -810,6 +1080,24 @@
             }
         }
 
+        function loseLife() {
+            if (gameActive) {
+                lives--;
+                updateLivesUI();
+                if (lives <= 0) {
+                    endGame();
+                }
+            }
+        }
+        
+        function updateLivesUI() {
+            let livesDisplay = '';
+            for (let i = 0; i < lives; i++) {
+                livesDisplay += '❤️';
+            }
+            document.getElementById('lives').textContent = livesDisplay || '💔';
+        }
+        
         function createSparkle(x, y, text) {
             const sparkle = document.createElement('div');
             sparkle.className = 'sparkle';
@@ -920,6 +1208,10 @@
         function endGame() {
             gameActive = false;
             bgMusic.pause();
+            if (gameThemeActive) {
+                gameThemeActive.pause();
+                gameThemeActive = null;
+            }
             document.getElementById('abilities').classList.add('hidden');
             document.getElementById('finalScore').textContent = score;
             document.getElementById('bestCombo').textContent = bestCombo;
@@ -943,11 +1235,14 @@
                     updateCombo();
                     updateScore(10);
                     
-                    const sparkles = ['*', '+', 'x', 'o', '•'];
+                    const sparkles = ['𓆉', '°', '❀', '⋆', '✧', '✦', '✨'];
                     createSparkle(e.clientX || e.touches[0].clientX, e.clientY || e.touches[0].clientY, sparkles[Math.floor(Math.random() * sparkles.length)]);
                     
                     bubbles.splice(i, 1);
-                    if (!soundMuted) popSound.play();
+                    if (!soundMuted) {
+                        const popSound = getPopSound();
+                        popSound.play();
+                    }
                     break;
                 }
             }
@@ -958,8 +1253,31 @@
 
         document.getElementById('restartBtn').addEventListener('click', () => {
             document.getElementById('gameOver').classList.add('hidden');
-            startGame();
-            startSpawning(); // restart with current mode settings
+            
+            // stop game theme
+            if (gameThemeActive) {
+                gameThemeActive.pause();
+                gameThemeActive.currentTime = 0;
+                gameThemeActive = null;
+            }
+            
+            // reset game state
+            gameStarted = false;
+            gameActive = false;
+            bubbles = [];
+            particles = [];
+            
+            // show start screen
+            document.getElementById('startScreen').classList.remove('hidden');
+            document.getElementById('abilities').classList.add('hidden');
+            document.getElementById('ui').classList.remove('hidden');
+            
+            // play start screen audio
+            if (!soundMuted && currentVolume > 0) {
+                bgMusic.currentTime = 0;
+                bgMusic.play().catch(err => console.log('Audio play failed:', err));
+                startScreenAudioPlaying = true;
+            }
         });
 
         // timer and cooldowns
